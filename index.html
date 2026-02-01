@@ -1,0 +1,2303 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+ <link rel="manifest" href="manifest.json">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="description" content="RuangBangDapp - Aplikasi produktivitas minimalis untuk fokus dan belajar dengan tenang">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RuangBangDapp"><!-- SEO Meta Tags -->
+  <meta name="keywords" content="produktivitas, pomodoro, timer fokus, manajemen tugas, to-do list, aplikasi belajar">
+  <meta name="author" content="RuangBangDapp">
+  <meta property="og:title" content="RuangBangDapp - Aplikasi Produktivitas Minimalis">
+  <meta property="og:description" content="Tingkatkan produktivitas Anda dengan RuangBangDapp. Timer Pomodoro, manajemen tugas, dan mode fokus untuk membantu Anda bekerja lebih efisien.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%236366f1' width='100' height='100'/%3E%3Ctext x='50' y='65' font-size='60' text-anchor='middle' fill='white'%3E🎯%3C/text%3E%3C/svg%3E">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="RuangBangDapp - Aplikasi Produktivitas Minimalis">
+  <meta name="twitter:description" content="Timer Pomodoro, manajemen tugas, dan mode fokus untuk produktivitas maksimal."><!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%236366f1;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%238b5cf6;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='url(%23grad)'/%3E%3Ctext x='50' y='70' font-size='50' text-anchor='middle' fill='white'%3E🎯%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%236366f1;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%238b5cf6;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='url(%23grad)'/%3E%3Ctext x='50' y='70' font-size='50' text-anchor='middle' fill='white'%3E🎯%3C/text%3E%3C/svg%3E">
+  <title>RuangBangDapp - Aplikasi Produktivitas &amp; Timer Pomodoro</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .glow-btn {
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    .glow-btn:hover {
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+      transform: translateY(-2px);
+    }
+    
+    .task-enter {
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.8;
+      }
+      50% {
+        transform: scale(1.1);
+        opacity: 0.4;
+      }
+      100% {
+        transform: scale(0.9);
+        opacity: 0.8;
+      }
+    }
+    
+    .timer-ring {
+      animation: pulse-ring 2s ease-in-out infinite;
+    }
+    
+    .breathing-bg {
+      animation: breathe 8s ease-in-out infinite;
+    }
+    
+    @keyframes breathe {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 0.8; }
+    }
+    
+    input[type="checkbox"] {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    
+    input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-color: transparent;
+    }
+    
+    input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+    
+    .note-area {
+      resize: none;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .note-area:focus {
+      outline: none;
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+    
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      position: relative;
+    }
+    
+    .nav-btn .icon {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+    
+    .nav-btn.active {
+      color: rgba(255, 255, 255, 0.95);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+    }
+    
+    .nav-btn.active .icon {
+      transform: scale(1.1);
+    }
+    
+    .nav-btn .badge {
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.1); }
+    }
+    
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 15, 26, 0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    
+    .content-container {
+      padding-bottom: 80px;
+    }
+    
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 20, 0.95);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .toast {
+      animation: toastIn 0.3s ease-out;
+    }
+    
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .notif-item {
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    .settings-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+    
+    .settings-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    
+    .toggle-switch {
+      appearance: none;
+      width: 44px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    .toggle-switch:checked {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
+    
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.3s;
+    }
+    
+    .toggle-switch:checked::after {
+      transform: translateX(20px);
+    }
+    
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-[#0f0f1a] text-white overflow-auto">
+  <div id="app" class="min-h-full w-full relative"><!-- Ambient Background -->
+   <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="breathing-bg absolute top-[-20%] right-[-10%] w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
+    <div class="breathing-bg absolute bottom-[-20%] left-[-10%] w-80 h-80 bg-purple-600/20 rounded-full blur-3xl" style="animation-delay: -4s;"></div>
+   </div><!-- Top Navigation Bar -->
+   <header class="bg-transparent border-b border-white/5">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+     <h1 id="top-app-title" class="text-lg font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">RuangBangDapp</h1>
+     <div class="flex items-center gap-3"><button onclick="switchTab('notifications')" class="relative p-2 rounded-lg hover:bg-white/10 transition-all"> <span class="text-xl">🔔</span> <span class="badge hidden absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full" id="top-notif-badge"></span> </button> <button onclick="switchTab('settings')" class="p-2 rounded-lg hover:bg-white/10 transition-all"> <span class="text-xl">⚙️</span> </button>
+     </div>
+    </div>
+   </header><!-- Main Container -->
+   <div class="content-container relative z-10 w-full max-w-2xl mx-auto px-4 pt-4 pb-6 sm:pb-8"><!-- Dashboard Panel -->
+    <div id="dashboard-panel" class="tab-panel"><!-- Welcome Card -->
+     <div class="glass-card rounded-2xl p-6 mb-6 bg-gradient-to-br from-purple-500/30 to-indigo-500/30 border-purple-400/30">
+      <div class="text-center">
+       <p id="greeting-text" class="text-white/90 text-lg font-medium mb-3">Selamat datang kembali</p>
+       <p id="current-date" class="text-white/70 text-base"></p>
+      </div>
+     </div><!-- Quick Actions -->
+     <div class="glass-card rounded-2xl p-4 mb-4">
+      <h2 class="text-white/70 text-sm font-semibold mb-3">Aksi Cepat</h2>
+      <div class="grid grid-cols-2 gap-3"><button onclick="switchTab('tasks')" class="p-4 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 transition-all text-left">
+        <div class="text-2xl mb-2">
+         📋
+        </div>
+        <div class="text-sm font-medium">
+         Tugas Hari Ini
+        </div>
+        <div class="text-xs text-white/50 mt-1">
+         <span id="dash-task-count">0</span> tugas
+        </div></button> <button onclick="switchTab('focus')" class="p-4 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 transition-all text-left">
+        <div class="text-2xl mb-2">
+         🎯
+        </div>
+        <div class="text-sm font-medium">
+         Mulai Fokus
+        </div>
+        <div class="text-xs text-white/50 mt-1">
+         Pomodoro timer
+        </div></button>
+      </div>
+     </div><!-- Recent Tasks Preview -->
+     <div class="glass-card rounded-2xl p-4">
+      <div class="flex justify-between items-center mb-3">
+       <h2 class="text-white/70 text-sm font-semibold">Tugas Terbaru</h2><button onclick="switchTab('tasks')" class="text-xs text-indigo-400 hover:text-indigo-300">Lihat semua →</button>
+      </div>
+      <div id="recent-tasks" class="space-y-2"><!-- Recent tasks preview -->
+      </div>
+     </div>
+    </div><!-- Tasks Panel -->
+    <div id="tasks-panel" class="tab-panel hidden">
+     <header class="mb-4">
+      <h1 class="text-2xl font-bold text-white mb-1">📋 Daftar Tugas</h1>
+      <p class="text-white/40 text-sm">Kelola tugas harianmu</p>
+     </header>
+     <div class="glass-card rounded-2xl p-4 mb-4">
+      <div class="flex gap-2 mb-4"><input type="text" id="task-input" placeholder="Tambah tugas..." class="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all"> <button id="template-btn" class="bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg font-medium text-base hover:opacity-90 transition-all shrink-0" title="Template Tugas"> 📝 </button> <button id="add-task-btn" class="glow-btn bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2 rounded-lg font-medium text-sm hover:opacity-90 transition-all shrink-0"> + </button>
+      </div>
+      <div id="tasks-list" class="space-y-2 max-h-96 overflow-y-auto custom-scrollbar"><!-- Tasks will be rendered here -->
+      </div>
+      <div id="empty-tasks" class="text-center py-8 text-white/30">
+       <p class="text-4xl mb-2">✨</p>
+       <p class="text-sm">Belum ada tugas. Mulai tambahkan!</p>
+      </div>
+     </div>
+    </div><!-- Watchlist Panel -->
+    <div id="watchlist-panel" class="tab-panel hidden">
+     <header class="mb-4">
+      <h1 class="text-2xl font-bold text-white mb-1">📺 Daftar Tontonan</h1>
+      <p class="text-white/40 text-sm">Simpan video, artikel, dan konten favoritmu</p>
+     </header>
+     <div class="glass-card rounded-2xl p-4 mb-4">
+      <div class="space-y-3 mb-4"><input type="url" id="watchlist-url" placeholder="Masukkan link YouTube, artikel, atau buku..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 transition-all"> <input type="text" id="watchlist-title" placeholder="Judul (opsional, otomatis terdeteksi)" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 transition-all"> <button id="add-watchlist-btn" class="w-full glow-btn bg-gradient-to-r from-purple-600 to-pink-600 px-5 py-3 rounded-xl font-medium text-sm hover:opacity-90 transition-all"> + Tambah ke Daftar Tontonan </button>
+      </div>
+      <div id="watchlist-list" class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar"><!-- Watchlist items will be rendered here -->
+      </div>
+      <div id="empty-watchlist" class="text-center py-8 text-white/30">
+       <p class="text-4xl mb-2">🎬</p>
+       <p class="text-sm">Belum ada konten. Tambahkan link favoritmu!</p>
+      </div>
+     </div>
+    </div><!-- Focus Panel -->
+    <div id="focus-panel" class="tab-panel hidden">
+     <header class="mb-4">
+      <h1 class="text-2xl font-bold text-white mb-1">🎯 Mode Fokus</h1>
+      <p class="text-white/40 text-sm">Tingkatkan produktivitasmu</p>
+     </header>
+     <div class="glass-card rounded-2xl p-6 text-center">
+      <p id="focus-label" class="text-white/50 text-sm mb-4">Timer Pomodoro</p><!-- Timer Display -->
+      <div class="relative inline-flex items-center justify-center mb-6">
+       <div class="timer-ring absolute w-48 h-48 rounded-full border-2 border-indigo-500/30"></div>
+       <div class="w-44 h-44 rounded-full bg-gradient-to-br from-indigo-600/20 to-purple-600/20 flex items-center justify-center"><span id="timer-display" class="text-5xl font-light tracking-wider">25:00</span>
+       </div>
+      </div><!-- Timer Presets -->
+      <div class="flex justify-center gap-2 mb-6"><button class="timer-preset px-4 py-2 rounded-lg bg-white/5 text-sm text-white/60 hover:bg-white/10 transition-all" data-minutes="15">15m</button> <button class="timer-preset px-4 py-2 rounded-lg bg-indigo-600/30 text-sm text-white border border-indigo-500/30" data-minutes="25">25m</button> <button class="timer-preset px-4 py-2 rounded-lg bg-white/5 text-sm text-white/60 hover:bg-white/10 transition-all" data-minutes="45">45m</button> <button class="timer-preset px-4 py-2 rounded-lg bg-white/5 text-sm text-white/60 hover:bg-white/10 transition-all" data-minutes="60">60m</button>
+      </div><!-- Timer Controls -->
+      <div class="flex justify-center gap-3"><button id="start-timer-btn" class="glow-btn bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-3 rounded-xl font-medium hover:opacity-90 transition-all"> Mulai Fokus </button> <button id="reset-timer-btn" class="px-6 py-3 rounded-xl font-medium bg-white/5 hover:bg-white/10 transition-all text-white/60"> Reset </button>
+      </div><!-- Focus Mode Toggle -->
+      <div class="mt-6 pt-4 border-t border-white/5"><label class="flex items-center justify-center gap-3 cursor-pointer"> <span class="text-sm text-white/50">Layar penuh saat fokus</span> <input type="checkbox" id="fullscreen-toggle" checked class="toggle-switch"> </label>
+      </div>
+     </div>
+    </div><!-- Notifications Panel -->
+    <div id="notifications-panel" class="tab-panel hidden">
+     <header class="mb-4">
+      <h1 class="text-2xl font-bold text-white mb-1">🔔 Notifikasi</h1>
+      <p class="text-white/40 text-sm">Aktivitas dan pencapaianmu</p>
+     </header>
+     <div id="notif-list" class="space-y-3"><!-- Notifications will be rendered here -->
+     </div>
+     <div id="empty-notif" class="glass-card rounded-2xl p-8 text-center text-white/30">
+      <p class="text-4xl mb-2">🔕</p>
+      <p class="text-sm">Belum ada notifikasi</p>
+     </div>
+    </div><!-- Settings Panel -->
+    <div id="settings-panel" class="tab-panel hidden">
+     <header class="mb-4">
+      <h1 id="settings-title" class="text-2xl font-bold text-white mb-1">⚙️ Pengaturan</h1>
+      <p class="text-white/40 text-sm">Sesuaikan aplikasimu</p>
+     </header>
+     <div class="space-y-3"><!-- Notifikasi -->
+      <div class="glass-card rounded-xl p-4">
+       <h3 class="text-white/70 text-sm font-semibold mb-3">Notifikasi</h3>
+       <div class="settings-item">
+        <div>
+         <p class="text-sm font-medium">Notifikasi Timer</p>
+         <p class="text-xs text-white/40">Ingatkan saat timer selesai</p>
+        </div><input type="checkbox" id="notif-timer" checked class="toggle-switch">
+       </div>
+       <div class="settings-item">
+        <div>
+         <p class="text-sm font-medium">Notifikasi Tugas</p>
+         <p class="text-xs text-white/40">Ingatkan tugas yang belum selesai</p>
+        </div><input type="checkbox" id="notif-tasks" checked class="toggle-switch">
+       </div>
+      </div><!-- Audio -->
+      <div class="glass-card rounded-xl p-4">
+       <h3 class="text-white/70 text-sm font-semibold mb-3">Audio</h3><!-- Enable/Disable Background Music -->
+       <div class="settings-item mb-4">
+        <div>
+         <p class="text-sm font-medium">✨ Musik Latar Fokus</p>
+         <p class="text-xs text-white/40">Putar musik selama mode fokus</p>
+        </div><input type="checkbox" id="enable-focus-audio" class="toggle-switch">
+       </div><!-- Focus Audio Upload -->
+       <div id="focus-audio-section" class="mb-4 hidden">
+        <p class="text-xs text-white/50 mb-2">Pilih musik latar untuk menemani sesi fokus</p><input type="file" id="focus-audio-input" accept="audio/*" class="hidden">
+        <div class="flex gap-2"><button id="upload-focus-audio" class="flex-1 px-4 py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-sm transition-all"> <span id="focus-audio-text">�� Pilih Audio</span> </button> <button id="remove-focus-audio" class="px-4 py-2 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-sm transition-all hidden"> ✕ </button>
+        </div>
+        <div id="focus-audio-player" class="mt-3 hidden">
+         <div class="p-2 rounded-lg bg-white/5 mb-2">
+          <p class="text-xs text-white/70" id="focus-audio-name">Audio terpilih</p>
+         </div>
+         <div class="flex items-center gap-2"><span class="text-xs text-white/50">Volume:</span> <input type="range" id="focus-volume" min="0" max="100" value="40" class="flex-1 h-1 bg-white/10 rounded-lg appearance-none cursor-pointer"> <span class="text-xs text-white/50 w-8" id="focus-volume-text">40%</span>
+         </div>
+        </div>
+       </div><!-- Notification & Alarm Settings -->
+       <div class="border-t border-white/5 pt-4">
+        <p class="text-xs text-white/50 mb-2">🔔 Notifikasi &amp; Alarm</p>
+        <p class="text-xs text-white/30 mb-3">Suara bawaan sistem untuk notifikasi dan alarm selesai fokus</p>
+        <div class="flex items-center gap-2 mb-2"><span class="text-xs text-white/50">Volume Alarm:</span> <input type="range" id="alarm-volume" min="0" max="100" value="70" class="flex-1 h-1 bg-white/10 rounded-lg appearance-none cursor-pointer"> <span class="text-xs text-white/50 w-8" id="alarm-volume-text">70%</span>
+        </div><button id="test-alarm" class="w-full mt-2 px-4 py-2 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-xs transition-all"> 🔊 Test Alarm Selesai </button>
+       </div>
+      </div><!-- Tema -->
+      <div class="glass-card rounded-xl p-4">
+       <h3 class="text-white/70 text-sm font-semibold mb-3">Tampilan</h3>
+       <div class="settings-item">
+        <div>
+         <p class="text-sm font-medium">Mode Gelap</p>
+         <p class="text-xs text-white/40">Selalu aktif</p>
+        </div><input type="checkbox" checked disabled class="toggle-switch">
+       </div>
+      </div><!-- Data -->
+      <div class="glass-card rounded-xl p-4">
+       <h3 class="text-white/70 text-sm font-semibold mb-3">Data</h3><button id="clear-data-btn" class="w-full p-3 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-400 text-sm font-medium transition-all"> Hapus Semua Data </button>
+       <p class="text-xs text-white/30 mt-2 text-center">Data disimpan di perangkat ini saja</p>
+      </div><!-- About -->
+      <div class="glass-card rounded-xl p-4 text-center">
+       <p class="text-white/50 text-sm mb-1">RuangBangDapp v1.0</p>
+       <p class="text-white/30 text-xs">Aplikasi produktivitas minimalis</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Bottom Navigation -->
+   <nav class="bottom-nav">
+    <div class="max-w-2xl mx-auto px-4">
+     <div class="flex justify-around items-center"><button class="nav-btn active" data-nav="dashboard" onclick="switchTab('dashboard')"> <span class="icon">🏠</span> <span>Dashboard</span> </button> <button class="nav-btn" data-nav="tasks" onclick="switchTab('tasks')"> <span class="icon">📋</span> <span>Tugas</span> </button> <button class="nav-btn" data-nav="watchlist" onclick="switchTab('watchlist')"> <span class="icon">📺</span> <span>Tontonan</span> </button> <button class="nav-btn" data-nav="focus" onclick="switchTab('focus')"> <span class="icon">🎯</span> <span>Fokus</span> </button>
+     </div>
+    </div>
+   </nav><!-- Focus Mode Overlay -->
+   <div id="focus-overlay" class="focus-overlay hidden">
+    <div class="text-center">
+     <div class="relative inline-flex items-center justify-center mb-8">
+      <div class="timer-ring absolute w-64 h-64 rounded-full border-2 border-indigo-500/30"></div>
+      <div class="w-56 h-56 rounded-full bg-gradient-to-br from-indigo-600/20 to-purple-600/20 flex items-center justify-center"><span id="focus-timer-display" class="text-6xl font-light tracking-wider">25:00</span>
+      </div>
+     </div>
+     <p class="text-white/50 mb-8 text-lg">Tetap fokus... 🧘</p><button id="exit-focus-btn" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white/70"> Keluar Mode Fokus </button>
+    </div>
+   </div><!-- Template Modal -->
+   <div id="template-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/80" onclick="closeTemplateModal()"></div>
+    <div class="absolute inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md">
+     <div class="glass-card rounded-2xl p-6 h-full sm:h-auto max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between mb-4">
+       <h2 class="text-xl font-bold">📝 Template Tugas</h2><button onclick="closeTemplateModal()" class="text-white/40 hover:text-white/90 text-2xl leading-none">×</button>
+      </div>
+      <p class="text-sm text-white/50 mb-4">Buat kelompok template untuk tugas yang sering kamu gunakan</p><!-- Add New Template Group -->
+      <div class="mb-6 p-4 rounded-xl bg-white/5">
+       <h3 class="text-sm font-semibold text-white/70 mb-3">➕ Buat Kelompok Baru</h3><input type="text" id="group-name-input" placeholder="Nama kelompok (contoh: Rutinitas Sore)" class="w-full mb-3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all"> <textarea id="group-items-input" placeholder="Masukkan item-item (pisahkan dengan Enter)
+Contoh:
+Sholat Maghrib
+Makan malam
+Istirahat" rows="5" class="w-full mb-3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none"></textarea> <button id="add-group-btn" class="w-full glow-btn bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2.5 rounded-lg font-medium text-sm hover:opacity-90 transition-all"> + Buat Kelompok Template </button>
+      </div><!-- Templates List -->
+      <div id="templates-list" class="space-y-2"><!-- Templates will be rendered here -->
+      </div>
+      <div id="empty-templates" class="text-center py-6 text-white/30 hidden">
+       <p class="text-2xl mb-2">📋</p>
+       <p class="text-xs">Template bawaan selalu tersedia</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Toast Container -->
+   <div id="toast-container" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50"></div><!-- Hidden Audio Elements -->
+   <audio id="focus-audio" loop style="display: none;"></audio>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      app_title: 'RuangBangDapp',
+      greeting_text: 'Selamat datang',
+      focus_label: 'Mode Fokus',
+      settings_title: 'Pengaturan',
+      background_color: '#0f0f1a',
+      text_color: '#ffffff',
+      accent_color: '#6366f1',
+      secondary_color: '#8b5cf6',
+      surface_color: 'rgba(255, 255, 255, 0.03)'
+    };
+    
+    let config = { ...defaultConfig };
+    
+    // App State
+    let state = {
+      tasks: [],
+      templateGroups: [
+        {
+          id: 'morning-group',
+          name: 'Rutinitas Pagi 🌅',
+          items: [
+            'Bangun pagi jam 5',
+            'Sholat Subuh',
+            'Baca Al-Quran 15 menit',
+            'Olahraga/stretching 20 menit',
+            'Mandi dan bersiap',
+            'Sarapan sehat'
+          ],
+          isDefault: true,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'noon-group',
+          name: 'Rutinitas Siang ☀️',
+          items: [
+            'Sholat Dzuhur',
+            'Makan siang',
+            'Istirahat 15-30 menit',
+            'Sholat Ashar'
+          ],
+          isDefault: true,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'night-group',
+          name: 'Rutinitas Malam 🌙',
+          items: [
+            'Sholat Maghrib',
+            'Makan malam bersama keluarga',
+            'Sholat Isya',
+            'Quality time keluarga',
+            'Evaluasi hari ini & rencana besok',
+            'Tidur jam 10 malam'
+          ],
+          isDefault: true,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'work-group',
+          name: 'Produktivitas 💼',
+          items: [
+            'Belajar/kerja fokus 1 jam',
+            'Selesaikan tugas/PR prioritas',
+            'Baca buku 30 menit',
+            'Review catatan pelajaran',
+            'Latihan skill baru'
+          ],
+          isDefault: true,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'health-group',
+          name: 'Kesehatan 🏥',
+          items: [
+            'Minum 8 gelas air',
+            'Konsumsi buah & sayur',
+            'Jalan kaki 30 menit',
+            'Meditasi/relaksasi 10 menit'
+          ],
+          isDefault: true,
+          createdAt: new Date().toISOString()
+        }
+      ],
+      watchlist: [],
+      notes: '',
+      focusMinutes: 0,
+      streakDays: 0,
+      lastActiveDate: null,
+      timerMinutes: 25,
+      timerSeconds: 0,
+      timerRunning: false,
+      timerInterval: null,
+      notifications: [],
+      settings: {
+        notifTimer: true,
+        notifTasks: true
+      },
+      audio: {
+        focusAudioEnabled: true,
+        focusAudio: null,
+        focusVolume: 40,
+        alarmVolume: 70
+      }
+    };
+    
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          applyConfig();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['app_title', cfg.app_title || defaultConfig.app_title],
+          ['greeting_text', cfg.greeting_text || defaultConfig.greeting_text],
+          ['focus_label', cfg.focus_label || defaultConfig.focus_label],
+          ['settings_title', cfg.settings_title || defaultConfig.settings_title]
+        ])
+      });
+    }
+    
+    // Apply configuration to UI
+    function applyConfig() {
+      document.getElementById('top-app-title').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('greeting-text').textContent = config.greeting_text || defaultConfig.greeting_text;
+      document.getElementById('focus-label').textContent = config.focus_label || defaultConfig.focus_label;
+      document.getElementById('settings-title').textContent = '⚙️ ' + (config.settings_title || defaultConfig.settings_title);
+      
+      document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+    }
+    
+    // LocalStorage helpers - Data akan tersimpan permanen di browser
+    function saveState() {
+      try {
+        const stateToSave = {
+          ...state,
+          timerInterval: null, // Don't save interval reference
+          timerLastSaved: Date.now() // Save timestamp for timer restoration
+        };
+        localStorage.setItem('ruangbangdapp_state', JSON.stringify(stateToSave));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+    
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('ruangbangdapp_state');
+        const defaultGroups = [
+          {
+            id: 'morning-group',
+            name: 'Rutinitas Pagi 🌅',
+            items: [
+              'Bangun pagi jam 5',
+              'Sholat Subuh',
+              'Baca Al-Quran 15 menit',
+              'Olahraga/stretching 20 menit',
+              'Mandi dan bersiap',
+              'Sarapan sehat'
+            ],
+            isDefault: true,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'noon-group',
+            name: 'Rutinitas Siang ☀️',
+            items: [
+              'Sholat Dzuhur',
+              'Makan siang',
+              'Istirahat 15-30 menit',
+              'Sholat Ashar'
+            ],
+            isDefault: true,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'night-group',
+            name: 'Rutinitas Malam 🌙',
+            items: [
+              'Sholat Maghrib',
+              'Makan malam bersama keluarga',
+              'Sholat Isya',
+              'Quality time keluarga',
+              'Evaluasi hari ini & rencana besok',
+              'Tidur jam 10 malam'
+            ],
+            isDefault: true,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'work-group',
+            name: 'Produktivitas 💼',
+            items: [
+              'Belajar/kerja fokus 1 jam',
+              'Selesaikan tugas/PR prioritas',
+              'Baca buku 30 menit',
+              'Review catatan pelajaran',
+              'Latihan skill baru'
+            ],
+            isDefault: true,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 'health-group',
+            name: 'Kesehatan 🏥',
+            items: [
+              'Minum 8 gelas air',
+              'Konsumsi buah & sayur',
+              'Jalan kaki 30 menit',
+              'Meditasi/relaksasi 10 menit'
+            ],
+            isDefault: true,
+            createdAt: new Date().toISOString()
+          }
+        ];
+        
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          
+          // Merge saved groups with default groups
+          let mergedGroups = [...defaultGroups];
+          if (parsed.templateGroups && parsed.templateGroups.length > 0) {
+            // Add user-created groups
+            const userGroups = parsed.templateGroups.filter(g => !g.isDefault);
+            mergedGroups = [...mergedGroups, ...userGroups];
+          }
+          
+          // Merge with default state to ensure all properties exist
+          state = {
+            tasks: parsed.tasks || [],
+            templateGroups: mergedGroups,
+            watchlist: parsed.watchlist || [],
+            notes: parsed.notes || '',
+            focusMinutes: parsed.focusMinutes || 0,
+            streakDays: parsed.streakDays || 0,
+            lastActiveDate: parsed.lastActiveDate || null,
+            timerMinutes: parsed.timerMinutes || 25,
+            timerSeconds: parsed.timerSeconds || 0,
+            timerRunning: false, // Always start paused
+            timerInterval: null,
+            notifications: parsed.notifications || [],
+            settings: parsed.settings || {
+              notifTimer: true,
+              notifTasks: true
+            },
+            audio: {
+              focusAudioEnabled: parsed.audio?.focusAudioEnabled !== undefined ? parsed.audio.focusAudioEnabled : true,
+              focusAudio: parsed.audio?.focusAudio || null,
+              focusVolume: parsed.audio?.focusVolume || 40,
+              alarmVolume: parsed.audio?.alarmVolume || 70
+            }
+          };
+          console.log('Data berhasil dimuat dari localStorage:', state.tasks.length, 'tugas');
+        } else {
+          // First time load, use default groups
+          state.templateGroups = defaultGroups;
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      checkStreak();
+    }
+    
+    // Streak management
+    function checkStreak() {
+      const today = new Date().toDateString();
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      
+      if (state.lastActiveDate === today) {
+        // Already active today
+      } else if (state.lastActiveDate === yesterday) {
+        state.streakDays++;
+        state.lastActiveDate = today;
+        saveState();
+      } else if (state.lastActiveDate !== today) {
+        state.streakDays = 1;
+        state.lastActiveDate = today;
+        saveState();
+      }
+    }
+    
+    // Toast notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast px-4 py-3 rounded-xl mb-2 text-sm font-medium ${
+        type === 'success' ? 'bg-green-600/90' : 'bg-indigo-600/90'
+      }`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(20px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+    
+    // Notifications management
+    function addNotification(message, type = 'info') {
+      const notif = {
+        id: Date.now().toString(),
+        message,
+        type,
+        timestamp: new Date().toISOString(),
+        read: false
+      };
+      state.notifications.unshift(notif);
+      if (state.notifications.length > 20) {
+        state.notifications = state.notifications.slice(0, 20);
+      }
+      saveState();
+      updateNotifBadge();
+      renderNotifications();
+      
+      // Play notification sound
+      playNotifSound();
+    }
+    
+    function updateNotifBadge() {
+      const unread = state.notifications.filter(n => !n.read).length;
+      const topBadge = document.getElementById('top-notif-badge');
+      if (unread > 0) {
+        if (topBadge) topBadge.classList.remove('hidden');
+      } else {
+        if (topBadge) topBadge.classList.add('hidden');
+      }
+    }
+    
+    function renderNotifications() {
+      const list = document.getElementById('notif-list');
+      const empty = document.getElementById('empty-notif');
+      
+      if (state.notifications.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      
+      empty.classList.add('hidden');
+      
+      list.innerHTML = state.notifications.map(notif => {
+        const date = new Date(notif.timestamp);
+        const timeStr = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        
+        const icons = {
+          info: '💡',
+          success: '✅',
+          timer: '⏰',
+          task: '📋'
+        };
+        
+        return `
+          <div class="notif-item glass-card rounded-xl p-4 ${notif.read ? 'opacity-60' : ''}" data-id="${notif.id}">
+            <div class="flex items-start gap-3">
+              <div class="text-2xl">${icons[notif.type] || '��'}</div>
+              <div class="flex-1">
+                <p class="text-sm text-white/90">${escapeHtml(notif.message)}</p>
+                <p class="text-xs text-white/40 mt-1">${timeStr} · ${dateStr}</p>
+              </div>
+              ${!notif.read ? '<div class="w-2 h-2 bg-indigo-500 rounded-full mt-1"></div>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function markAllNotifsRead() {
+      state.notifications.forEach(n => n.read = true);
+      saveState();
+      updateNotifBadge();
+      renderNotifications();
+    }
+    
+    // Task management
+    function checkAndCleanOldTasks() {
+      const now = Date.now();
+      const twentyFourHours = 24 * 60 * 60 * 1000;
+      const initialCount = state.tasks.length;
+      
+      state.tasks = state.tasks.filter(task => {
+        const taskAge = now - new Date(task.createdAt).getTime();
+        return taskAge < twentyFourHours;
+      });
+      
+      const deletedCount = initialCount - state.tasks.length;
+      
+      if (deletedCount > 0) {
+        saveState();
+        addNotification(`${deletedCount} tugas lama (>24 jam) telah dihapus otomatis`, 'info');
+        return true;
+      }
+      
+      return false;
+    }
+    
+    function renderTasks() {
+      const list = document.getElementById('tasks-list');
+      const empty = document.getElementById('empty-tasks');
+      
+      if (state.tasks.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      
+      empty.classList.add('hidden');
+      
+      list.innerHTML = state.tasks.map((task, index) => {
+        const taskAge = Date.now() - new Date(task.createdAt).getTime();
+        const hoursLeft = Math.max(0, 24 - Math.floor(taskAge / (60 * 60 * 1000)));
+        
+        return `
+          <div class="task-enter flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-all group" data-id="${task.id}">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask('${task.id}')">
+            <div class="flex-1">
+              <span class="text-sm ${task.done ? 'line-through text-white/40' : 'text-white/90'}">${escapeHtml(task.text)}</span>
+              <div class="text-xs text-white/30 mt-0.5">
+                ${hoursLeft > 0 ? `⏱️ ${hoursLeft} jam tersisa` : '⚠️ Akan dihapus'}
+              </div>
+            </div>
+            <button onclick="deleteTask('${task.id}')" class="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all p-1">
+              ✕
+            </button>
+          </div>
+        `;
+      }).join('');
+      
+      updateDashboard();
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function addTask(text) {
+      if (!text.trim()) return;
+      
+      const task = {
+        id: Date.now().toString(),
+        text: text.trim(),
+        done: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      state.tasks.unshift(task);
+      saveState();
+      renderTasks();
+      playSuccessSound();
+      showToast('Tugas ditambahkan! ✨');
+    }
+    
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        saveState();
+        renderTasks();
+        if (task.done) {
+          playSuccessSound();
+          showToast('Kerja bagus! ����');
+          if (state.settings.notifTasks) {
+            addNotification(`Tugas selesai: ${task.text}`, 'success');
+          }
+        } else {
+          playClickSound();
+        }
+      }
+    }
+    
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      renderTasks();
+      playDeleteSound();
+    }
+    
+    // Watchlist management
+    function extractVideoId(url) {
+      // YouTube URL patterns
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\?\/]+)/,
+        /youtube\.com\/shorts\/([^&\?\/]+)/
+      ];
+      
+      for (const pattern of patterns) {
+        const match = url.match(pattern);
+        if (match) return match[1];
+      }
+      return null;
+    }
+    
+    function getUrlType(url) {
+      if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        return 'youtube';
+      } else if (url.includes('medium.com') || url.includes('blog')) {
+        return 'article';
+      } else if (url.includes('goodreads.com') || url.includes('book')) {
+        return 'book';
+      }
+      return 'link';
+    }
+    
+    function getThumbnail(url, type) {
+      if (type === 'youtube') {
+        const videoId = extractVideoId(url);
+        if (videoId) {
+          return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+        }
+      }
+      return null;
+    }
+    
+    function getTypeIcon(type) {
+      const icons = {
+        youtube: '🎥',
+        article: '📰',
+        book: '📚',
+        link: '🔗'
+      };
+      return icons[type] || '🔗';
+    }
+    
+    function renderWatchlist() {
+      const list = document.getElementById('watchlist-list');
+      const empty = document.getElementById('empty-watchlist');
+      
+      if (state.watchlist.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      
+      empty.classList.add('hidden');
+      
+      list.innerHTML = state.watchlist.map(item => {
+        const thumbnail = item.thumbnail 
+          ? `<img src="${item.thumbnail}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-32 object-cover rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">`
+          : '';
+        
+        const fallbackThumb = !item.thumbnail || item.thumbnail === null
+          ? `<div class="w-full h-32 bg-gradient-to-br from-purple-600/30 to-pink-600/30 rounded-lg flex items-center justify-center text-4xl">${getTypeIcon(item.type)}</div>`
+          : `<div class="w-full h-32 bg-gradient-to-br from-purple-600/30 to-pink-600/30 rounded-lg items-center justify-center text-4xl" style="display:none;">${getTypeIcon(item.type)}</div>`;
+        
+        return `
+          <div class="task-enter glass-card rounded-xl overflow-hidden group hover:bg-white/10 transition-all">
+            <div class="relative">
+              ${thumbnail}
+              ${fallbackThumb}
+              <div class="absolute top-2 left-2">
+                <span class="px-2 py-1 rounded-full bg-black/60 text-xs">${getTypeIcon(item.type)} ${item.type}</span>
+              </div>
+              <input type="checkbox" ${item.watched ? 'checked' : ''} onchange="toggleWatched('${item.id}')" 
+                class="absolute top-2 right-2 cursor-pointer">
+            </div>
+            <div class="p-3">
+              <h3 class="text-sm font-medium text-white/90 mb-1 ${item.watched ? 'line-through text-white/40' : ''}">${escapeHtml(item.title)}</h3>
+              <div class="flex items-center justify-between gap-2">
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" 
+                  class="text-xs text-purple-400 hover:text-purple-300 truncate flex-1">
+                  Buka Link →
+                </a>
+                <button onclick="deleteWatchlist('${item.id}')" class="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all p-1 text-sm">
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    async function addWatchlist(url, customTitle = '') {
+      if (!url.trim()) {
+        showToast('Masukkan URL yang valid', 'info');
+        return;
+      }
+      
+      const type = getUrlType(url);
+      const thumbnail = getThumbnail(url, type);
+      
+      // Generate title from URL if not provided
+      let title = customTitle.trim();
+      if (!title) {
+        try {
+          const urlObj = new URL(url);
+          title = urlObj.hostname.replace('www.', '') + urlObj.pathname.split('/').filter(Boolean).join(' / ');
+        } catch {
+          title = url.substring(0, 50);
+        }
+      }
+      
+      const item = {
+        id: Date.now().toString(),
+        url: url.trim(),
+        title,
+        type,
+        thumbnail,
+        watched: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      state.watchlist.unshift(item);
+      saveState();
+      renderWatchlist();
+      playSuccessSound();
+      showToast('Ditambahkan ke daftar tontonan! 🎬');
+    }
+    
+    function toggleWatched(id) {
+      const item = state.watchlist.find(w => w.id === id);
+      if (item) {
+        item.watched = !item.watched;
+        saveState();
+        renderWatchlist();
+        if (item.watched) {
+          playSuccessSound();
+          showToast('Ditandai sudah ditonton! ✅');
+        } else {
+          playClickSound();
+        }
+      }
+    }
+    
+    function deleteWatchlist(id) {
+      state.watchlist = state.watchlist.filter(w => w.id !== id);
+      saveState();
+      renderWatchlist();
+      playDeleteSound();
+    }
+    
+    // Template management
+    function openTemplateModal() {
+      document.getElementById('template-modal').classList.remove('hidden');
+      renderTemplates();
+    }
+    
+    function closeTemplateModal() {
+      document.getElementById('template-modal').classList.add('hidden');
+    }
+    
+    function renderTemplates() {
+      const list = document.getElementById('templates-list');
+      const empty = document.getElementById('empty-templates');
+      
+      if (state.templates.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      
+      empty.classList.add('hidden');
+      
+      // Separate default and user templates
+      const defaultTemplates = state.templates.filter(t => t.isDefault);
+      const userTemplates = state.templates.filter(t => !t.isDefault);
+      
+      let html = '';
+      
+      // Render default templates by category
+      if (defaultTemplates.length > 0) {
+        // Group by category
+        const categories = {};
+        defaultTemplates.forEach(template => {
+          const cat = template.category || 'Lainnya';
+          if (!categories[cat]) categories[cat] = [];
+          categories[cat].push(template);
+        });
+        
+        // Render each category
+        Object.keys(categories).forEach(category => {
+          html += `<div class="mb-4">
+            <p class="text-sm font-semibold text-white/60 mb-2">${category}</p>
+            <div class="space-y-2">`;
+          
+          categories[category].forEach(template => {
+            html += `
+              <div class="task-enter flex items-center gap-2 p-2.5 rounded-lg bg-white/5 hover:bg-white/10 transition-all group">
+                <button onclick="useTemplate('${template.id}')" class="flex-1 text-left">
+                  <span class="text-sm text-white/90">${escapeHtml(template.text)}</span>
+                </button>
+                <button onclick="editTemplate('${template.id}')" class="opacity-0 group-hover:opacity-100 text-white/40 hover:text-indigo-400 transition-all p-1.5 text-sm">
+                  ✏️
+                </button>
+                <button onclick="deleteTemplate('${template.id}')" class="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all p-1.5 text-sm">
+                  ✕
+                </button>
+              </div>`;
+          });
+          
+          html += `</div></div>`;
+        });
+      }
+      
+      // Render user templates section
+      if (userTemplates.length > 0) {
+        html += '<div class="mt-4 pt-4 border-t border-white/10">';
+        html += '<p class="text-sm font-semibold text-white/60 mb-2">✨ Template Kamu</p>';
+        html += '<div class="space-y-2">';
+        html += userTemplates.map(template => `
+          <div class="task-enter flex items-center gap-2 p-2.5 rounded-lg bg-indigo-600/10 hover:bg-indigo-600/20 transition-all group">
+            <button onclick="useTemplate('${template.id}')" class="flex-1 text-left">
+              <span class="text-sm text-white/90">${escapeHtml(template.text)}</span>
+            </button>
+            <button onclick="editTemplate('${template.id}')" class="opacity-0 group-hover:opacity-100 text-white/40 hover:text-indigo-400 transition-all p-1.5 text-sm">
+              ✏️
+            </button>
+            <button onclick="deleteTemplate('${template.id}')" class="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all p-1.5 text-sm">
+              ✕
+            </button>
+          </div>
+        `).join('');
+        html += '</div></div>';
+      }
+      
+      list.innerHTML = html;
+    }
+    
+    function addTemplate(text) {
+      if (!text.trim()) {
+        showToast('Masukkan nama template', 'info');
+        return;
+      }
+      
+      const template = {
+        id: Date.now().toString(),
+        text: text.trim(),
+        createdAt: new Date().toISOString()
+      };
+      
+      state.templates.unshift(template);
+      saveState();
+      renderTemplates();
+      playSuccessSound();
+      showToast('Template berhasil ditambahkan! 📝');
+    }
+    
+    function useTemplate(id) {
+      const template = state.templates.find(t => t.id === id);
+      if (template) {
+        document.getElementById('task-input').value = template.text;
+        closeTemplateModal();
+        showToast('Template dimuat ke input ✨');
+        playClickSound();
+      }
+    }
+    
+    function editTemplate(id) {
+      const template = state.templates.find(t => t.id === id);
+      if (!template) return;
+      
+      const list = document.getElementById('templates-list');
+      const templateEl = list.querySelector(`[onclick="useTemplate('${id}')"]`).closest('.task-enter');
+      
+      templateEl.innerHTML = `
+        <input type="text" id="edit-template-${id}" value="${escapeHtml(template.text)}"
+          class="flex-1 bg-white/10 border border-indigo-500/50 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+        >
+        <button onclick="saveTemplateEdit('${id}')" class="px-3 py-2 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-sm transition-all">
+          ��
+        </button>
+        <button onclick="renderTemplates()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm transition-all">
+          ��
+        </button>
+      `;
+      
+      const input = document.getElementById(`edit-template-${id}`);
+      input.focus();
+      input.select();
+      
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          saveTemplateEdit(id);
+        }
+      });
+    }
+    
+    function saveTemplateEdit(id) {
+      const input = document.getElementById(`edit-template-${id}`);
+      const newText = input.value.trim();
+      
+      if (!newText) {
+        showToast('Nama template tidak boleh kosong', 'info');
+        return;
+      }
+      
+      const template = state.templates.find(t => t.id === id);
+      if (template) {
+        template.text = newText;
+        saveState();
+        renderTemplates();
+        playSuccessSound();
+        showToast('Template berhasil diperbarui! ✏️');
+      }
+    }
+    
+    function deleteTemplate(id) {
+      state.templates = state.templates.filter(t => t.id !== id);
+      saveState();
+      renderTemplates();
+      playDeleteSound();
+      showToast('Template dihapus');
+    }
+    
+    // Template management
+    function openTemplateModal() {
+      document.getElementById('template-modal').classList.remove('hidden');
+      renderTemplates();
+    }
+    
+    function closeTemplateModal() {
+      document.getElementById('template-modal').classList.add('hidden');
+    }
+    
+    function renderTemplates() {
+      const list = document.getElementById('templates-list');
+      const empty = document.getElementById('empty-templates');
+      
+      if (state.templateGroups.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      
+      empty.classList.add('hidden');
+      
+      // Separate default and user groups
+      const defaultGroups = state.templateGroups.filter(g => g.isDefault);
+      const userGroups = state.templateGroups.filter(g => !g.isDefault);
+      
+      let html = '';
+      
+      // Render default groups
+      if (defaultGroups.length > 0) {
+        html += '<div class="mb-4"><p class="text-xs font-semibold text-white/40 mb-3">📋 Template Bawaan</p>';
+        defaultGroups.forEach(group => {
+          html += renderGroupCard(group, false);
+        });
+        html += '</div>';
+      }
+      
+      // Render user groups
+      if (userGroups.length > 0) {
+        html += '<div class="mt-4 pt-4 border-t border-white/10">';
+        html += '<p class="text-xs font-semibold text-white/40 mb-3">✨ Template Kamu</p>';
+        userGroups.forEach(group => {
+          html += renderGroupCard(group, true);
+        });
+        html += '</div>';
+      }
+      
+      list.innerHTML = html;
+    }
+    
+    function renderGroupCard(group, isUserCreated) {
+      const isExpanded = window.expandedGroups && window.expandedGroups[group.id];
+      const bgClass = isUserCreated ? 'bg-indigo-600/10 hover:bg-indigo-600/20' : 'bg-white/5 hover:bg-white/10';
+      
+      let html = `
+        <div class="task-enter mb-3 rounded-xl ${bgClass} transition-all overflow-hidden">
+          <div class="flex items-center justify-between p-3">
+            <button onclick="useTemplateGroup('${group.id}')" class="flex-1 text-left">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-medium text-white/90">${escapeHtml(group.name)}</span>
+                <span class="text-xs text-white/40">(${group.items.length} item)</span>
+              </div>
+            </button>
+            <div class="flex items-center gap-1">
+              <button onclick="toggleGroupExpand('${group.id}')" class="p-2 text-white/40 hover:text-white/90 transition-all text-sm">
+                ${isExpanded ? '▼' : '▶'}
+              </button>
+              <button onclick="editTemplateGroup('${group.id}')" class="p-2 text-white/40 hover:text-indigo-400 transition-all text-sm">
+                ✏️
+              </button>
+              <button onclick="deleteTemplateGroup('${group.id}')" class="p-2 text-white/40 hover:text-red-400 transition-all text-sm">
+                ✕
+              </button>
+            </div>
+          </div>
+          ${isExpanded ? `
+            <div class="px-3 pb-3 pt-0">
+              <div class="p-3 rounded-lg bg-black/20 space-y-1">
+                ${group.items.map((item, idx) => `
+                  <div class="text-xs text-white/70 flex items-start gap-2">
+                    <span class="text-white/40">${idx + 1}.</span>
+                    <span class="flex-1">${escapeHtml(item)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      
+      return html;
+    }
+    
+    function toggleGroupExpand(id) {
+      if (!window.expandedGroups) window.expandedGroups = {};
+      window.expandedGroups[id] = !window.expandedGroups[id];
+      renderTemplates();
+      playClickSound();
+    }
+    
+    function addTemplateGroup(name, itemsText) {
+      if (!name.trim()) {
+        showToast('Masukkan nama kelompok', 'info');
+        return;
+      }
+      
+      if (!itemsText.trim()) {
+        showToast('Masukkan minimal satu item', 'info');
+        return;
+      }
+      
+      // Split by newline and filter empty lines
+      const items = itemsText.split('\n')
+        .map(item => item.trim())
+        .filter(item => item.length > 0);
+      
+      if (items.length === 0) {
+        showToast('Masukkan minimal satu item', 'info');
+        return;
+      }
+      
+      const group = {
+        id: Date.now().toString(),
+        name: name.trim(),
+        items: items,
+        isDefault: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      state.templateGroups.push(group);
+      saveState();
+      renderTemplates();
+      playSuccessSound();
+      showToast('Kelompok template berhasil dibuat! 📝');
+      
+      // Clear inputs
+      document.getElementById('group-name-input').value = '';
+      document.getElementById('group-items-input').value = '';
+    }
+    
+    function useTemplateGroup(id) {
+      const group = state.templateGroups.find(g => g.id === id);
+      if (!group) return;
+      
+      // Add all items from the group to tasks
+      let addedCount = 0;
+      group.items.forEach(item => {
+        const task = {
+          id: Date.now().toString() + '-' + Math.random().toString(36).substr(2, 9),
+          text: item,
+          done: false,
+          createdAt: new Date().toISOString()
+        };
+        state.tasks.unshift(task);
+        addedCount++;
+      });
+      
+      saveState();
+      renderTasks();
+      closeTemplateModal();
+      playSuccessSound();
+      showToast(`${addedCount} tugas dari "${group.name}" ditambahkan! ✨`);
+      
+      // Switch to tasks tab
+      switchTab('tasks');
+    }
+    
+    function editTemplateGroup(id) {
+      const group = state.templateGroups.find(g => g.id === id);
+      if (!group) return;
+      
+      // Create edit modal
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-50';
+      modal.innerHTML = `
+        <div class="absolute inset-0 bg-black/80" onclick="this.parentElement.remove()"></div>
+        <div class="absolute inset-4 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-md">
+          <div class="glass-card rounded-2xl p-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <h3 class="text-lg font-bold mb-4">✏️ Edit Kelompok</h3>
+            <input type="text" id="edit-group-name-${id}" value="${escapeHtml(group.name)}"
+              class="w-full mb-3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20"
+              placeholder="Nama kelompok"
+            >
+            <textarea id="edit-group-items-${id}" rows="8"
+              class="w-full mb-4 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 resize-none"
+              placeholder="Item per baris"
+            >${group.items.join('\n')}</textarea>
+            <div class="flex gap-2">
+              <button onclick="this.closest('.fixed').remove()" class="flex-1 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all">Batal</button>
+              <button onclick="saveTemplateGroupEdit('${id}')" class="flex-1 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 transition-all">Simpan</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+    }
+    
+    function saveTemplateGroupEdit(id) {
+      const nameInput = document.getElementById(`edit-group-name-${id}`);
+      const itemsInput = document.getElementById(`edit-group-items-${id}`);
+      
+      const name = nameInput.value.trim();
+      const itemsText = itemsInput.value.trim();
+      
+      if (!name) {
+        showToast('Nama kelompok tidak boleh kosong', 'info');
+        return;
+      }
+      
+      const items = itemsText.split('\n')
+        .map(item => item.trim())
+        .filter(item => item.length > 0);
+      
+      if (items.length === 0) {
+        showToast('Minimal harus ada satu item', 'info');
+        return;
+      }
+      
+      const group = state.templateGroups.find(g => g.id === id);
+      if (group) {
+        group.name = name;
+        group.items = items;
+        saveState();
+        renderTemplates();
+        playSuccessSound();
+        showToast('Kelompok berhasil diperbarui! ✏️');
+        
+        // Close modal
+        document.querySelector('.fixed.inset-0.z-50').remove();
+      }
+    }
+    
+    function deleteTemplateGroup(id) {
+      const group = state.templateGroups.find(g => g.id === id);
+      if (!group) return;
+      
+      // Create confirmation modal
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/80';
+      modal.innerHTML = `
+        <div class="glass-card rounded-2xl p-6 max-w-sm mx-4">
+          <h3 class="text-lg font-bold mb-2">Hapus Kelompok?</h3>
+          <p class="text-sm text-white/60 mb-4">Kelompok "${escapeHtml(group.name)}" akan dihapus permanen.</p>
+          <div class="flex gap-3">
+            <button onclick="this.closest('.fixed').remove()" class="flex-1 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all">Batal</button>
+            <button onclick="confirmDeleteTemplateGroup('${id}')" class="flex-1 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 transition-all">Hapus</button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+    }
+    
+    function confirmDeleteTemplateGroup(id) {
+      state.templateGroups = state.templateGroups.filter(g => g.id !== id);
+      saveState();
+      renderTemplates();
+      playDeleteSound();
+      showToast('Kelompok dihapus');
+      
+      // Close modal
+      document.querySelector('.fixed.inset-0.z-50.flex').remove();
+    }
+    
+    // Dashboard update
+    function updateDashboard() {
+      const taskCount = state.tasks.filter(t => !t.done).length;
+      document.getElementById('dash-task-count').textContent = taskCount;
+      
+      // Recent tasks preview
+      const recentTasks = state.tasks.slice(0, 3);
+      const recentContainer = document.getElementById('recent-tasks');
+      
+      if (recentTasks.length === 0) {
+        recentContainer.innerHTML = '<p class="text-white/30 text-sm py-4 text-center">Belum ada tugas</p>';
+      } else {
+        recentContainer.innerHTML = recentTasks.map(task => `
+          <div class="flex items-center gap-2 p-2 rounded-lg bg-white/5">
+            <input type="checkbox" ${task.done ? 'checked' : ''} disabled>
+            <span class="flex-1 text-sm ${task.done ? 'line-through text-white/40' : 'text-white/80'}">${escapeHtml(task.text)}</span>
+          </div>
+        `).join('');
+      }
+    }
+    
+    // Timer management
+    function updateTimerDisplay() {
+      const mins = String(state.timerMinutes).padStart(2, '0');
+      const secs = String(state.timerSeconds).padStart(2, '0');
+      const display = `${mins}:${secs}`;
+      
+      document.getElementById('timer-display').textContent = display;
+      document.getElementById('focus-timer-display').textContent = display;
+    }
+    
+    function startTimer() {
+      if (state.timerRunning) {
+        pauseTimer();
+        return;
+      }
+      
+      state.timerRunning = true;
+      state.timerLastSaved = Date.now();
+      saveState();
+      
+      document.getElementById('start-timer-btn').textContent = 'Jeda';
+      
+      const fullscreenEnabled = document.getElementById('fullscreen-toggle').checked;
+      if (fullscreenEnabled) {
+        document.getElementById('focus-overlay').classList.remove('hidden');
+      }
+      
+      // Play or resume focus audio
+      playFocusAudio();
+      
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds === 0) {
+          if (state.timerMinutes === 0) {
+            completeTimer();
+            return;
+          }
+          state.timerMinutes--;
+          state.timerSeconds = 59;
+        } else {
+          state.timerSeconds--;
+        }
+        updateTimerDisplay();
+        saveState(); // Save state every second to persist timer
+      }, 1000);
+    }
+    
+    function pauseTimer() {
+      state.timerRunning = false;
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      document.getElementById('start-timer-btn').textContent = 'Lanjut';
+      saveState(); // Save paused state
+      
+      // Pause focus audio (don't stop, just pause)
+      pauseFocusAudio();
+    }
+    
+    function resetTimer(minutes = 25) {
+      pauseTimer();
+      stopFocusAudio();
+      state.timerMinutes = minutes;
+      state.timerSeconds = 0;
+      document.getElementById('start-timer-btn').textContent = 'Mulai Fokus';
+      document.getElementById('focus-overlay').classList.add('hidden');
+      updateTimerDisplay();
+      
+      // Update preset buttons
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        const m = parseInt(btn.dataset.minutes);
+        if (m === minutes) {
+          btn.classList.add('bg-indigo-600/30', 'border', 'border-indigo-500/30', 'text-white');
+          btn.classList.remove('bg-white/5', 'text-white/60');
+        } else {
+          btn.classList.remove('bg-indigo-600/30', 'border', 'border-indigo-500/30', 'text-white');
+          btn.classList.add('bg-white/5', 'text-white/60');
+        }
+      });
+    }
+    
+    function completeTimer() {
+      pauseTimer();
+      stopFocusAudio();
+      document.getElementById('focus-overlay').classList.add('hidden');
+      
+      // Add focus minutes
+      const preset = parseInt(document.querySelector('.timer-preset.bg-indigo-600\\/30')?.dataset?.minutes || 25);
+      state.focusMinutes += preset;
+      saveState();
+      
+      // Play alarm sound (5 seconds)
+      playAlarmSound();
+      
+      showToast(`Sesi fokus ${preset} menit selesai! 🎉`);
+      
+      if (state.settings.notifTimer) {
+        addNotification(`Sesi fokus ${preset} menit berhasil diselesaikan!`, 'timer');
+      }
+      
+      resetTimer(preset);
+    }
+    
+    function exitFocusMode() {
+      pauseTimer();
+      stopFocusAudio();
+      document.getElementById('focus-overlay').classList.add('hidden');
+    }
+    
+    // Audio management - Built-in browser sounds using Web Audio API
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    
+    // Generate notification beep sound (short beep)
+    function createNotificationSound() {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = 800;
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.1);
+    }
+    
+    // Generate alarm sound (5 second alarm with pattern)
+    function createAlarmSound(volume = 0.7) {
+      const duration = 5; // 5 seconds
+      const beepPattern = [
+        { freq: 800, time: 0, duration: 0.15 },
+        { freq: 1000, time: 0.2, duration: 0.15 },
+        { freq: 800, time: 0.4, duration: 0.15 },
+        { freq: 1000, time: 0.6, duration: 0.15 },
+        { freq: 1200, time: 1.0, duration: 0.3 },
+        { freq: 800, time: 1.5, duration: 0.15 },
+        { freq: 1000, time: 1.7, duration: 0.15 },
+        { freq: 800, time: 1.9, duration: 0.15 },
+        { freq: 1000, time: 2.1, duration: 0.15 },
+        { freq: 1200, time: 2.5, duration: 0.3 },
+        { freq: 800, time: 3.0, duration: 0.15 },
+        { freq: 1000, time: 3.2, duration: 0.15 },
+        { freq: 800, time: 3.4, duration: 0.15 },
+        { freq: 1000, time: 3.6, duration: 0.15 },
+        { freq: 1200, time: 4.0, duration: 0.5 }
+      ];
+      
+      beepPattern.forEach(beep => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.value = beep.freq;
+        oscillator.type = 'sine';
+        
+        const startTime = audioContext.currentTime + beep.time;
+        const endTime = startTime + beep.duration;
+        
+        gainNode.gain.setValueAtTime(volume, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, endTime);
+        
+        oscillator.start(startTime);
+        oscillator.stop(endTime);
+      });
+    }
+    
+    // Play notification sound
+    function playNotifSound() {
+      createNotificationSound();
+    }
+    
+    // Play alarm sound with custom volume
+    function playAlarmSound() {
+      const volume = state.audio.alarmVolume / 100;
+      createAlarmSound(volume);
+    }
+    
+    // Play UI interaction sounds
+    function playClickSound() {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = 600;
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.08);
+    }
+    
+    function playSuccessSound() {
+      const times = [0, 0.1];
+      const freqs = [800, 1000];
+      
+      times.forEach((time, i) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.value = freqs[i];
+        oscillator.type = 'sine';
+        
+        const startTime = audioContext.currentTime + time;
+        gainNode.gain.setValueAtTime(0.2, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.15);
+        
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.15);
+      });
+    }
+    
+    function playDeleteSound() {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = 400;
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.12);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.12);
+    }
+    
+    // Custom focus audio management
+    function playFocusAudio() {
+      if (!state.audio.focusAudioEnabled) return;
+      
+      const audio = document.getElementById('focus-audio');
+      
+      // If no custom audio is set, use default musik.mp3
+      if (!state.audio.focusAudio) {
+        audio.src = 'musik.mp3';
+      } else if (audio.src !== state.audio.focusAudio) {
+        audio.src = state.audio.focusAudio;
+      }
+      
+      audio.volume = state.audio.focusVolume / 100;
+      audio.play().catch(err => console.log('Audio play failed:', err));
+    }
+    
+    function pauseFocusAudio() {
+      const audio = document.getElementById('focus-audio');
+      if (audio && !audio.paused) {
+        audio.pause();
+      }
+    }
+    
+    function stopFocusAudio() {
+      const audio = document.getElementById('focus-audio');
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    }
+    
+    function loadFocusAudio(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.audio.focusAudio = e.target.result;
+        saveState();
+        
+        const audio = document.getElementById('focus-audio');
+        audio.src = e.target.result;
+        
+        document.getElementById('focus-audio-player').classList.remove('hidden');
+        document.getElementById('remove-focus-audio').classList.remove('hidden');
+        document.getElementById('focus-audio-name').textContent = file.name.length > 30 ? file.name.substring(0, 30) + '...' : file.name;
+        document.getElementById('focus-audio-text').textContent = '🎵 Ganti Audio';
+        
+        showToast('Audio fokus berhasil diunggah! 🎵');
+      };
+      reader.readAsDataURL(file);
+    }
+    
+    function removeFocusAudio() {
+      state.audio.focusAudio = null;
+      saveState();
+      
+      const audio = document.getElementById('focus-audio');
+      audio.src = '';
+      
+      document.getElementById('focus-audio-name').textContent = '🎵 musik.mp3 (default)';
+      document.getElementById('focus-audio-text').textContent = '🎵 Ganti Audio';
+      document.getElementById('remove-focus-audio').classList.add('hidden');
+      
+      showToast('Kembali ke musik default');
+    }
+    
+    function restoreAudioFromState() {
+      // Restore focus audio enabled state
+      document.getElementById('enable-focus-audio').checked = state.audio.focusAudioEnabled !== undefined ? state.audio.focusAudioEnabled : true;
+      toggleFocusAudioSection();
+      
+      // Always show audio player section when enabled
+      if (state.audio.focusAudioEnabled) {
+        document.getElementById('focus-audio-player').classList.remove('hidden');
+        document.getElementById('remove-focus-audio').classList.remove('hidden');
+        
+        // Show current audio status
+        if (!state.audio.focusAudio) {
+          // Using default musik.mp3
+          document.getElementById('focus-audio-name').textContent = '🎵 musik.mp3 (default)';
+          document.getElementById('focus-audio-text').textContent = '🎵 Ganti Audio';
+        } else if (state.audio.focusAudio.startsWith('data:')) {
+          // Custom uploaded audio
+          document.getElementById('focus-audio-name').textContent = 'Audio custom terpilih ✓';
+          document.getElementById('focus-audio-text').textContent = '🎵 Ganti Audio';
+          
+          const audio = document.getElementById('focus-audio');
+          audio.src = state.audio.focusAudio;
+          audio.volume = state.audio.focusVolume / 100;
+        } else {
+          document.getElementById('focus-audio-name').textContent = 'Audio terpilih ✓';
+          document.getElementById('focus-audio-text').textContent = '🎵 Ganti Audio';
+        }
+      }
+      
+      // Restore volume sliders
+      document.getElementById('focus-volume').value = state.audio.focusVolume;
+      document.getElementById('focus-volume-text').textContent = state.audio.focusVolume + '%';
+      
+      document.getElementById('alarm-volume').value = state.audio.alarmVolume;
+      document.getElementById('alarm-volume-text').textContent = state.audio.alarmVolume + '%';
+    }
+    
+    function toggleFocusAudioSection() {
+      const section = document.getElementById('focus-audio-section');
+      const enabled = document.getElementById('enable-focus-audio').checked;
+      
+      if (enabled) {
+        section.classList.remove('hidden');
+      } else {
+        section.classList.add('hidden');
+      }
+    }
+    
+    // Tab navigation
+    function switchTab(tabName) {
+      playClickSound();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      
+      document.getElementById(`${tabName}-panel`).classList.remove('hidden');
+      document.querySelector(`[data-nav="${tabName}"]`)?.classList.add('active');
+      
+      // Mark notifications as read when opening notif panel
+      if (tabName === 'notifications') {
+        markAllNotifsRead();
+      }
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Settings management
+    function clearAllData() {
+      const confirmDiv = document.createElement('div');
+      confirmDiv.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/80';
+      confirmDiv.innerHTML = `
+        <div class="glass-card rounded-2xl p-6 max-w-sm mx-4">
+          <h3 class="text-lg font-bold mb-2">Hapus Semua Data?</h3>
+          <p class="text-sm text-white/60 mb-4">Semua tugas, catatan, dan statistik akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.</p>
+          <div class="flex gap-3">
+            <button id="cancel-clear" class="flex-1 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all">Batal</button>
+            <button id="confirm-clear" class="flex-1 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 transition-all">Hapus</button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(confirmDiv);
+      
+      document.getElementById('cancel-clear').onclick = () => confirmDiv.remove();
+      document.getElementById('confirm-clear').onclick = () => {
+        localStorage.removeItem('ruangbangdapp_state');
+        state = {
+          tasks: [],
+          templateGroups: [],
+          watchlist: [],
+          notes: '',
+          focusMinutes: 0,
+          streakDays: 0,
+          lastActiveDate: null,
+          timerMinutes: 25,
+          timerSeconds: 0,
+          timerRunning: false,
+          timerInterval: null,
+          notifications: [],
+          settings: {
+            notifTimer: true,
+            notifTasks: true
+          },
+          audio: {
+            focusAudioEnabled: true,
+            focusAudio: 'musik.mp3',
+            focusVolume: 40,
+            alarmVolume: 70
+          }
+        };
+        loadState(); // Reload default template groups
+        confirmDiv.remove();
+        renderTasks();
+        renderWatchlist();
+        renderNotifications();
+        updateDashboard();
+        showToast('Semua data berhasil dihapus', 'success');
+      };
+    }
+    
+    // Restore timer state after refresh
+    function restoreTimerState() {
+      if (state.timerRunning) {
+        // Timer was running when page refreshed, pause it
+        state.timerRunning = false;
+        document.getElementById('start-timer-btn').textContent = 'Lanjut';
+        
+        // Show paused state message
+        showToast('Timer dijeda karena refresh halaman. Klik "Lanjut" untuk melanjutkan.', 'info');
+      }
+      
+      updateTimerDisplay();
+      
+      // Restore fullscreen toggle state
+      const fullscreenToggle = document.getElementById('fullscreen-toggle');
+      if (fullscreenToggle && state.fullscreenMode !== undefined) {
+        fullscreenToggle.checked = state.fullscreenMode;
+      }
+    }
+    
+    // Update current date and time
+    function updateDate() {
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const date = new Date().toLocaleDateString('id-ID', options);
+      document.getElementById('current-date').textContent = date;
+    }
+    
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      
+      // Check and clean old tasks on load
+      const cleaned = checkAndCleanOldTasks();
+      if (cleaned) {
+        renderTasks();
+      }
+      
+      applyConfig();
+      renderTasks();
+      renderWatchlist();
+      renderNotifications();
+      updateDate();
+      restoreTimerState(); // Restore timer state after refresh
+      updateNotifBadge();
+      updateDashboard();
+      
+      // Task input
+      document.getElementById('add-task-btn').addEventListener('click', () => {
+        const input = document.getElementById('task-input');
+        addTask(input.value);
+        input.value = '';
+      });
+      
+      document.getElementById('task-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          const input = e.target;
+          addTask(input.value);
+          input.value = '';
+        }
+      });
+      
+      // Template button
+      document.getElementById('template-btn').addEventListener('click', openTemplateModal);
+      
+      // Template input
+      document.getElementById('add-group-btn').addEventListener('click', () => {
+        const nameInput = document.getElementById('group-name-input');
+        const itemsInput = document.getElementById('group-items-input');
+        addTemplateGroup(nameInput.value, itemsInput.value);
+      });
+      
+      // Watchlist input
+      document.getElementById('add-watchlist-btn').addEventListener('click', () => {
+        const urlInput = document.getElementById('watchlist-url');
+        const titleInput = document.getElementById('watchlist-title');
+        addWatchlist(urlInput.value, titleInput.value);
+        urlInput.value = '';
+        titleInput.value = '';
+      });
+      
+      document.getElementById('watchlist-url').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          const urlInput = e.target;
+          const titleInput = document.getElementById('watchlist-title');
+          addWatchlist(urlInput.value, titleInput.value);
+          urlInput.value = '';
+          titleInput.value = '';
+        }
+      });
+      
+      // Timer controls
+      document.getElementById('start-timer-btn').addEventListener('click', startTimer);
+      document.getElementById('reset-timer-btn').addEventListener('click', () => {
+        const preset = parseInt(document.querySelector('.timer-preset.bg-indigo-600\\/30')?.dataset?.minutes || 25);
+        resetTimer(preset);
+      });
+      
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        btn.addEventListener('click', () => resetTimer(parseInt(btn.dataset.minutes)));
+      });
+      
+      document.getElementById('exit-focus-btn').addEventListener('click', exitFocusMode);
+      
+      // Fullscreen toggle
+      document.getElementById('fullscreen-toggle').addEventListener('change', (e) => {
+        state.fullscreenMode = e.target.checked;
+        saveState();
+      });
+      
+      // Settings
+      document.getElementById('notif-timer').addEventListener('change', (e) => {
+        state.settings.notifTimer = e.target.checked;
+        saveState();
+      });
+      
+      document.getElementById('notif-tasks').addEventListener('change', (e) => {
+        state.settings.notifTasks = e.target.checked;
+        saveState();
+      });
+      
+      document.getElementById('clear-data-btn').addEventListener('click', clearAllData);
+      
+      // Load settings
+      if (state.settings) {
+        document.getElementById('notif-timer').checked = state.settings.notifTimer;
+        document.getElementById('notif-tasks').checked = state.settings.notifTasks;
+      }
+      
+      // Audio settings
+      document.getElementById('enable-focus-audio').addEventListener('change', (e) => {
+        state.audio.focusAudioEnabled = e.target.checked;
+        saveState();
+        toggleFocusAudioSection();
+      });
+      
+      // Audio upload handlers
+      document.getElementById('upload-focus-audio').addEventListener('click', () => {
+        document.getElementById('focus-audio-input').click();
+      });
+      
+      document.getElementById('focus-audio-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          loadFocusAudio(file);
+        }
+      });
+      
+      document.getElementById('remove-focus-audio').addEventListener('click', removeFocusAudio);
+      
+      // Test alarm button
+      document.getElementById('test-alarm').addEventListener('click', () => {
+        playAlarmSound();
+        showToast('Test alarm selesai (5 detik) 🔊');
+      });
+      
+      // Volume controls
+      document.getElementById('focus-volume').addEventListener('input', (e) => {
+        const value = e.target.value;
+        state.audio.focusVolume = parseInt(value);
+        document.getElementById('focus-volume-text').textContent = value + '%';
+        
+        const audio = document.getElementById('focus-audio');
+        audio.volume = value / 100;
+        
+        saveState();
+      });
+      
+      document.getElementById('alarm-volume').addEventListener('input', (e) => {
+        const value = e.target.value;
+        state.audio.alarmVolume = parseInt(value);
+        document.getElementById('alarm-volume-text').textContent = value + '%';
+        
+        saveState();
+      });
+      
+      // Restore audio from saved state
+      restoreAudioFromState();
+      
+      // Set up auto-clean interval (check every hour)
+      setInterval(() => {
+        const cleaned = checkAndCleanOldTasks();
+        if (cleaned) {
+          renderTasks();
+        }
+      }, 60 * 60 * 1000); // Check every hour
+    });
+    
+    // Make functions globally available
+    window.toggleTask = toggleTask;
+    window.deleteTask = deleteTask;
+    window.toggleWatched = toggleWatched;
+    window.deleteWatchlist = deleteWatchlist;
+    window.switchTab = switchTab;
+    window.openTemplateModal = openTemplateModal;
+    window.closeTemplateModal = closeTemplateModal;
+    window.toggleGroupExpand = toggleGroupExpand;
+    window.useTemplateGroup = useTemplateGroup;
+    window.editTemplateGroup = editTemplateGroup;
+    window.saveTemplateGroupEdit = saveTemplateGroupEdit;
+    window.deleteTemplateGroup = deleteTemplateGroup;
+    window.confirmDeleteTemplateGroup = confirmDeleteTemplateGroup;
+    
+    // Resume audio context on user interaction (required by browsers)
+    document.body.addEventListener('click', () => {
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+    }, { once: true });
+  </script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js")
+    .then(() => console.log("Service Worker aktif"))
+    .catch(err => console.log("SW gagal:", err));
+}
+</script>
+
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c717022c3d29caa',t:'MTc2OTk0ODc5NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
